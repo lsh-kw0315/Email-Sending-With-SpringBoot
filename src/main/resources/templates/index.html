@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <script>
+
+        async function sendMail(e){
+            e.preventDefault();
+
+            const form = document.querySelector("#form-mail");
+            const formData = new FormData(form);
+            const data = {
+                sender: formData.get("sender"),
+                title: formData.get("title"),
+                content: formData.get("content")
+            }
+
+
+            const resp = await fetch(
+                "http://localhost:8080/mail",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                }
+            );
+
+            if(resp.ok){
+                console.log("POST 요청 성공");
+                alert("관리자에게 메일을 성공적으로 보냈습니다.")
+                form.reset();
+            }else{
+                console.log("POST 요청 실패");
+                alert("일시적인 오류로 메일 전송에 실패했습니다. 잠시 후 다시 시도해주세요.")
+            }
+        }
+    </script>
+</head>
+<body>
+<h2>테스트</h2>
+
+<form id="form-mail" onsubmit="sendMail(event)">
+    <label>고객님 이메일: <input type="email" name="sender"></label><br>
+    <label>메일 제목:<input type="text" name="title"></label><br>
+    <label>문의 내용: <input type="text" name="content"></label><br>
+    <input type="submit" value="보내기">
+</form>
+
+
+</body>
+</html>
